@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sicilia 2026 · Gran Viaje Europeo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --cream: #F4ECD8;
+    --parchment: #EDE0C4;
+    --ink: #1A1208;
+    --terra: #B85C2A;
+    --gold: #C49A35;
+    --gold-light: #E8C96A;
+    --sea: #1B4F6E;
+    --sea-light: #2D7A9A;
+    --stone: #8C7355;
+    --smoke: #6B5D4A;
+    --lava: #2C1810;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: var(--lava);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 60px 24px;
+  }
+
+  .hero-texture {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 110%, #6B2A1230 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 20% 20%, #C49A3508 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .hero-ornament {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    opacity: 0.7;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    animation: fadeUp 1s 0.2s both;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 11px;
+    letter-spacing: 0.5em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0.6;
+    animation: fadeUp 1s 0.3s both;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(72px, 14vw, 160px);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 0.88;
+    text-align: center;
+    letter-spacing: -0.02em;
+    animation: fadeUp 1s 0.4s both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--parchment);
+    opacity: 0.65;
+    margin-top: 28px;
+    letter-spacing: 0.05em;
+    animation: fadeUp 1s 0.55s both;
+  }
+
+  .hero-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.4;
+    margin: 32px auto;
+    animation: fadeUp 1s 0.6s both;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 1s 0.7s both;
+  }
+
+  .hero-meta-item {
+    text-align: center;
+  }
+
+  .hero-meta-label {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.6;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .hero-meta-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: var(--cream);
+    opacity: 0.85;
+  }
+
+  .hero-viajeros {
+    margin-top: 40px;
+    animation: fadeUp 1s 0.85s both;
+  }
+
+  .hero-viajeros-label {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.55;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .viajero-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .chip {
+    border: 1px solid rgba(196, 154, 53, 0.35);
+    padding: 7px 18px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--gold-light);
+    opacity: 0.8;
+    border-radius: 100px;
+    letter-spacing: 0.05em;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: fadeUp 1s 1.1s both;
+    opacity: 0.4;
+  }
+
+  .scroll-hint span {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .scroll-arrow {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  /* ── ROUTE OVERVIEW ── */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 24px;
+  }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--terra);
+  }
+
+  /* ── MAP ── */
+  .map-section {
+    background: var(--lava);
+    padding: 80px 0 0;
+  }
+
+  .map-header {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .map-header-left {}
+
+  .map-header-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.6;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .map-header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.1;
+  }
+
+  .map-header-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .map-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .map-stat {
+    text-align: right;
+  }
+
+  .map-stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--gold-light);
+    line-height: 1;
+    display: block;
+  }
+
+  .map-stat-label {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cream);
+    opacity: 0.4;
+  }
+
+  #map {
+    width: 100%;
+    height: 580px;
+    background: #0f1e2c;
+  }
+
+  .map-legend {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+    opacity: 0.5;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── ITINERARY ── */
+  .itinerary-section {
+    background: var(--cream);
+  }
+
+  .itinerary-nav {
+    background: var(--parchment);
+    border-bottom: 1px solid rgba(140, 115, 85, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    overflow-x: auto;
+  }
+
+  .itinerary-nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    min-width: max-content;
+  }
+
+  .day-nav-btn {
+    padding: 16px 20px;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--smoke);
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .day-nav-btn:hover, .day-nav-btn.active {
+    color: var(--terra);
+    border-bottom-color: var(--terra);
+  }
+
+  /* Day cards */
+  .day-section {
+    border-bottom: 1px solid rgba(140, 115, 85, 0.12);
+    scroll-margin-top: 60px;
+  }
+
+  .day-header {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 64px 24px 40px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .day-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 120px;
+    font-weight: 300;
+    color: var(--terra);
+    opacity: 0.08;
+    line-height: 1;
+    position: absolute;
+    top: 40px;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .day-header-left {
+    position: relative;
+  }
+
+  .day-label {
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--terra);
+    opacity: 0.7;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .day-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .day-title em {
+    font-style: italic;
+    color: var(--terra);
+  }
+
+  .day-date-strip {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--smoke);
+    opacity: 0.65;
+  }
+
+  .day-date-strip .sep {
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.4;
+  }
+
+  .day-route-pill {
+    background: var(--lava);
+    color: var(--gold-light);
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Accommodation card */
+  .accommodation-card {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+  }
+
+  .accom-inner {
+    background: var(--lava);
+    border-radius: 12px;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: start;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .accom-inner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--gold);
+    opacity: 0.6;
+  }
+
+  .accom-icon {
+    font-size: 24px;
+    margin-top: 2px;
+    opacity: 0.7;
+  }
+
+  .accom-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+
+  .accom-address {
+    font-size: 11px;
+    color: var(--cream);
+    opacity: 0.45;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+
+  .accom-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .accom-badge {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    opacity: 0.7;
+    background: rgba(196, 154, 53, 0.1);
+    border: 1px solid rgba(196, 154, 53, 0.2);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  .accom-booking {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .accom-confirmation {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.5;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .accom-code {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--cream);
+    opacity: 0.8;
+    letter-spacing: 0.1em;
+  }
+
+  .accom-time {
+    font-size: 10px;
+    color: var(--cream);
+    opacity: 0.35;
+    margin-top: 4px;
+    letter-spacing: 0.1em;
+  }
+
+  .accom-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--gold-light);
+    margin-top: 8px;
+  }
+
+  /* Program */
+  .day-program {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 32px;
+  }
+
+  .program-grid {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0;
+    position: relative;
+  }
+
+  .program-grid::before {
+    content: '';
+    position: absolute;
+    left: 39px;
+    top: 16px;
+    bottom: 16px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--terra) 0%, rgba(140,115,85,0.15) 100%);
+  }
+
+  .time-col {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--terra);
+    padding: 20px 0 20px;
+    position: relative;
+    text-align: right;
+    padding-right: 20px;
+    line-height: 1;
+    margin-top: 4px;
+  }
+
+  .time-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--terra);
+    position: absolute;
+    right: -4px;
+    top: 26px;
+    z-index: 1;
+  }
+
+  .event-col {
+    padding: 16px 0 16px 24px;
+    border-bottom: 1px solid rgba(140, 115, 85, 0.08);
+  }
+
+  .event-col:last-child {
+    border-bottom: none;
+  }
+
+  .event-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+
+  .event-star {
+    color: var(--terra);
+  }
+
+  .event-desc {
+    font-size: 13px;
+    color: var(--smoke);
+    line-height: 1.65;
+    max-width: 620px;
+  }
+
+  .event-tip {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 8px;
+    background: rgba(184, 92, 42, 0.06);
+    border-left: 2px solid var(--terra);
+    padding: 7px 12px;
+    font-size: 12px;
+    color: var(--terra);
+    border-radius: 0 4px 4px 0;
+    line-height: 1.5;
+    max-width: 560px;
+  }
+
+  /* Food */
+  .food-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+  }
+
+  .subsection-label {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--stone);
+    opacity: 0.7;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .food-item {
+    background: var(--parchment);
+    border-radius: 8px;
+    padding: 16px 18px;
+    border: 1px solid rgba(140, 115, 85, 0.12);
+  }
+
+  .food-item-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  .food-item-desc {
+    font-size: 11px;
+    color: var(--smoke);
+    line-height: 1.5;
+  }
+
+  /* ── PRACTICAL INFO ── */
+  .practical-section {
+    background: var(--lava);
+    padding: 80px 0;
+  }
+
+  .practical-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .practical-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 48px;
+  }
+
+  .practical-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .practical-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .practical-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(196, 154, 53, 0.12);
+    border-radius: 10px;
+    padding: 24px;
+  }
+
+  .practical-card-icon {
+    font-size: 20px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .practical-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+  }
+
+  .practical-card-text {
+    font-size: 12px;
+    color: var(--cream);
+    opacity: 0.55;
+    line-height: 1.7;
+  }
+
+  .practical-card-text strong {
+    color: var(--cream);
+    opacity: 1;
+    font-weight: 400;
+  }
+
+  /* ── RESERVAS ── */
+  .reservas-section {
+    background: var(--parchment);
+    padding: 80px 0;
+  }
+
+  .reservas-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .reservas-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 3.5vw, 44px);
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 40px;
+  }
+
+  .reservas-title em { font-style: italic; color: var(--terra); }
+
+  .reservas-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .reservas-table th {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--smoke);
+    opacity: 0.6;
+    text-align: left;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(140, 115, 85, 0.2);
+  }
+
+  .reservas-table td {
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--ink);
+    border-bottom: 1px solid rgba(140, 115, 85, 0.08);
+    vertical-align: top;
+  }
+
+  .reservas-table tr:hover td {
+    background: rgba(184, 92, 42, 0.03);
+  }
+
+  .urgency-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 100px;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .urgency-red { background: rgba(180, 40, 20, 0.12); color: #C0321A; }
+  .urgency-orange { background: rgba(200, 110, 20, 0.12); color: #B36A10; }
+  .urgency-yellow { background: rgba(180, 160, 20, 0.1); color: #8A7210; }
+
+  .reserva-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .reserva-sub {
+    font-size: 11px;
+    color: var(--smoke);
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--ink);
+    padding: 60px 24px;
+    text-align: center;
+  }
+
+  .footer-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .footer-sub {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--cream);
+    opacity: 0.25;
+    margin-bottom: 32px;
+  }
+
+  .footer-viajeros {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--cream);
+    opacity: 0.35;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 0.7; transform: scaleY(1.1); }
+  }
+
+  /* Leaflet custom */
+  .leaflet-container { background: #0d1b27; }
+
+  .custom-marker {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  .custom-marker:hover { transform: scale(1.15); }
+
+  .leaflet-tooltip {
+    background: var(--lava) !important;
+    border: 1px solid rgba(196, 154, 53, 0.3) !important;
+    color: var(--cream) !important;
+    font-family: 'Cormorant Garamond', serif !important;
+    font-size: 13px !important;
+    border-radius: 6px !important;
+    padding: 6px 12px !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4) !important;
+  }
+
+  .leaflet-tooltip::before {
+    display: none !important;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .accom-inner { grid-template-columns: auto 1fr; }
+    .accom-booking { grid-column: 2; }
+    .map-stats { gap: 20px; }
+    .day-header { grid-template-columns: 1fr; }
+    .program-grid::before { left: 31px; }
+    .time-col { padding-right: 16px; font-size: 11px; }
+    .time-dot { right: -3px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-texture"></div>
+  <div class="hero-eyebrow">Gran Viaje Europeo 2026</div>
+  <div class="hero-ornament">✦ &nbsp; &nbsp; ✦ &nbsp; &nbsp; ✦</div>
+  <h1 class="hero-title"><em>Sicilia</em></h1>
+  <p class="hero-subtitle">18 — 25 de Mayo · West→East Road Trip</p>
+  <div class="hero-divider"></div>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Llegada</span>
+      <span class="hero-meta-value">MAD → PMO · 22:10h</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">7 días</span>
+      <span class="hero-meta-value">Palermo → Catania</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Salida</span>
+      <span class="hero-meta-value">CTA → NAP · 21:45h</span>
+    </div>
+  </div>
+  <div class="hero-viajeros">
+    <div class="hero-viajeros-label">Viajeros</div>
+    <div class="viajero-chips">
+      <div class="chip">Jacinta</div>
+      <div class="chip">Maximiliano</div>
+      <div class="chip">Tomás</div>
+      <div class="chip">Sofía</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Ver ruta</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="map-section">
+  <div class="map-header">
+    <div class="map-header-left">
+      <span class="map-header-eyebrow">La Ruta</span>
+      <h2 class="map-header-title">560 km en auto,<br>de costa a costa <em>en siete días</em></h2>
+    </div>
+    <div class="map-stats">
+      <div class="map-stat">
+        <span class="map-stat-num">14</span>
+        <span class="map-stat-label">Paradas</span>
+      </div>
+      <div class="map-stat">
+        <span class="map-stat-num">6</span>
+        <span class="map-stat-label">Noches</span>
+      </div>
+      <div class="map-stat">
+        <span class="map-stat-num">~560</span>
+        <span class="map-stat-label">km totales</span>
+      </div>
+    </div>
+  </div>
+  <div id="map"></div>
+  <div class="map-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#C49A35"></div>Alojamiento confirmado</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4A9B8E"></div>Visita principal</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7B9B4A"></div>Naturaleza / playa</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#AAAAAA;opacity:0.5"></div>— Ruta</div>
+  </div>
+</section>
+
+<!-- ITINERARY -->
+<section class="itinerary-section">
+  <nav class="itinerary-nav">
+    <div class="itinerary-nav-inner">
+      <button class="day-nav-btn" style="opacity:0.4;cursor:default;letter-spacing:0.15em;font-style:italic">Itinerario propuesto</button>
+      <button class="day-nav-btn" onclick="scrollToDay(1)">Día 1 · Palermo</button>
+      <button class="day-nav-btn" onclick="scrollToDay(2)">Día 2 · Marsala</button>
+      <button class="day-nav-btn" onclick="scrollToDay(3)">Día 3 · Agrigento</button>
+      <button class="day-nav-btn" onclick="scrollToDay(4)">Día 4 · Noto</button>
+      <button class="day-nav-btn" onclick="scrollToDay(5)">Día 5 · Ortigia</button>
+      <button class="day-nav-btn" onclick="scrollToDay(6)">Día 6 · Taormina</button>
+      <button class="day-nav-btn" onclick="scrollToDay(7)">Día 7 · Catania ✈</button>
+    </div>
+  </nav>
+
+  <!-- DÍA 1 -->
+  <div class="day-section" id="day-1">
+    <div class="day-header">
+      <div class="day-header-left">
+        <span class="day-label">Día 1 · Martes 19 de mayo</span>
+        <h2 class="day-title">🏛 <em>Palermo</em></h2>
+        <div class="day-date-strip">
+          <span>Llegada nocturna 18 mayo</span>
+          <div class="sep"></div>
+          <span>Mercados · Mosaicos · Barrios árabes</span>
+        </div>
+      </div>
+      <div class="day-route-pill">Palermo · día completo</div>
+    </div>
+
+    <div class="accommodation-card">
+      <div class="accom-inner">
+        <div class="accom-icon">🏠</div>
+        <div>
+          <div class="accom-name">Urban Poet Retreat · Casa di Vincenzo e Andrea 2</div>
+          <div class="accom-address">6 Via F. Petrarca, 90144 Palermo · +39 331 778 7817</div>
+          <div class="accom-meta">
+            <span class="accom-badge">Noches 18–20 mayo</span>
+            <span class="accom-badge">Apto 2 habitaciones · 4 adultos</span>
+            <span class="accom-badge">Entrada desde 16:00</span>
+            <span class="accom-badge">Salida 10:00</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="day-program">
+      <div class="program-grid">
+        <div class="time-col">08:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Mercato di Ballarò</div>
+          <div class="event-desc">El mercado más antiguo de Palermo, habitado desde el siglo X árabe. Desayuno entre puestos de arancini, pane ca'meusa, fruta y especias. Via Ballarò s/n — abre desde las 7am.</div>
+          <div class="event-tip">💡 Llegar antes de las 9am para el mercado en su máximo apogeo antes del calor.</div>
+        </div>
+
+        <div class="time-col">10:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Cappella Palatina <span class="event-star">⭐ RESERVA</span></div>
+          <div class="event-desc">Joya del arte normando-árabe-bizantino (s. XII). Mosaicos de oro que cubren techo, paredes y ábside. Aforo muy limitado. Piazza del Parlamento 1. Entrada: ~€8.</div>
+          <div class="event-tip">💡 Reservar en coopculture.it — primera entrada de 9am para entrar con poca gente.</div>
+        </div>
+
+        <div class="time-col">12:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Palazzo dei Normanni + Quattro Canti</div>
+          <div class="event-desc">Exterior del palacio real normando (s. XI), uno de los más antiguos de Europa en uso continuo. A dos pasos, Quattro Canti: plaza octogonal barroca en el cruce del centro histórico.</div>
+        </div>
+
+        <div class="time-col">13:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Trattoria Ai Cascinari</div>
+          <div class="event-desc">Cocina tradicional palermitana de mercado. Via d'Ossuna 43. Pedir: pasta con le sarde, caponata, sfincione. +39 091 651 8127.</div>
+        </div>
+
+        <div class="time-col">15:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Cattedrale + barrios La Kalsa y Vucciria</div>
+          <div class="event-desc">Catedral con mezcla árabe-normando-barroco-neoclásica. Barrios La Kalsa y Vucciria para pasear sin rumbo fijo.</div>
+        </div>
+
+        <div class="time-col">18:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Paseo por il Centro Storico</div>
+          <div class="event-desc">Via Vittorio Emanuele, Via Maqueda, librerías de viejo y tiendas locales. Aperitivo al atardecer.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="food-section">
+      <span class="subsection-label">🍽 Sugerencias para comer</span>
+      <div class="food-grid">
+        <div class="food-item"><div class="food-item-name">Ballarò (mañana)</div><div class="food-item-desc">Arancini con ragù y pistacchio, pane ca'meusa, sfincione</div></div>
+        <div class="food-item"><div class="food-item-name">Ke Palle</div><div class="food-item-desc">Via Sammartino — arancini gourmet para llevar</div></div>
+        <div class="food-item"><div class="food-item-name">Gelateria Ilardo</div><div class="food-item-desc">Foro Italico — granita di gelsi y brioche con gelato</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÍA 2 -->
+  <div class="day-section" id="day-2">
+    <div class="day-header">
+      <div class="day-header-left">
+        <span class="day-label">Día 2 · Miércoles 20 de mayo</span>
+        <h2 class="day-title">🏺 Scopello · Segesta · <em>Marsala</em></h2>
+        <div class="day-date-strip">
+          <span>~110 km</span>
+          <div class="sep"></div>
+          <span>Templo griego solitario · Salinas · Bodegas</span>
+        </div>
+      </div>
+      <div class="day-route-pill">Palermo → Marsala</div>
+    </div>
+
+    <div class="accommodation-card">
+      <div class="accom-inner">
+        <div class="accom-icon">🛏</div>
+        <div>
+          <div class="accom-name">Sicily Home – Affittacamere Mediterraneo</div>
+          <div class="accom-address">Via Giuseppe Garraffa, 91025 Marsala · +39 331 815 0485</div>
+          <div class="accom-meta">
+            <span class="accom-badge">Noche 20–21 mayo</span>
+            <span class="accom-badge">2 habitaciones dobles</span>
+            <span class="accom-badge">Entrada 14:00–22:00</span>
+            <span class="accom-badge">Salida 10:00–11:00</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="day-program">
+      <div class="program-grid">
+        <div class="time-col">09:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Salida desde Palermo</div>
+          <div class="event-desc">A29 dirección Trapani, salir en Castellammare del Golfo y bajar por la SS187 costera.</div>
+        </div>
+
+        <div class="time-col">10:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Tonnara di Scopello 🏖</div>
+          <div class="event-desc">Fábrica de atún del s. XVIII entre acantilados. Bajada a pie hasta los faraglioni de roca. Cala pequeña y perfecta para baño matutino. Entrada: ~€3.</div>
+          <div class="event-tip">💡 Llevar snorkel — fondo rocoso con mucha vida marina. Aparcar en el pueblo y bajar a pie (~10 min).</div>
+        </div>
+
+        <div class="time-col">12:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Parco Archeologico di Segesta <span class="event-star">⭐</span></div>
+          <div class="event-desc">Templo dórico griego del s. V a.C. solitario en una colina. Perfectamente conservado, sin restauraciones. Teatro en la cima con vista al valle. Abierto 9am–7pm. Entrada: ~€8.</div>
+          <div class="event-tip">💡 El teatro en la cima vale la subida (~15 min a pie). Vista de 360º sobre el valle siciliano.</div>
+        </div>
+
+        <div class="time-col">14:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Saline di Trapani e Marsala</div>
+          <div class="event-desc">Costa SS115: salinas con molinos medievales en funcionamiento y colonias de flamencos rosados. Museo del Sale en Saline Ettore e Infersa.</div>
+        </div>
+
+        <div class="time-col">16:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Cantine Florio <span class="event-star">⭐</span></div>
+          <div class="event-desc">La bodega más histórica del Marsala, fundada en 1833. Visita guiada + degustación. Lungomare Florio 1. Reservar en duca.it — ~€15/persona.</div>
+        </div>
+
+        <div class="time-col">18:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Centro histórico de Marsala</div>
+          <div class="event-desc">Passeggiata por Piazza della Repubblica, Via XI Maggio, Cattedrale. Ciudad auténtica y poco turística.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="food-section">
+      <span class="subsection-label">🍽 Sugerencias para comer</span>
+      <div class="food-grid">
+        <div class="food-item"><div class="food-item-name">Il Gallo e l'Innamorata</div><div class="food-item-desc">Scopello — pescado fresco del día con vista al mar</div></div>
+        <div class="food-item"><div class="food-item-name">Trattoria da Pino</div><div class="food-item-desc">Marsala — cuscús di pesce, involtini di pesce spada</div></div>
+        <div class="food-item"><div class="food-item-name">Pasticceria Casa Migliore</div><div class="food-item-desc">Marsala — cannoli rellenos al momento, cassata siciliana</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÍA 3 -->
+  <div class="day-section" id="day-3">
+    <div class="day-header">
+      <div class="day-header-left">
+        <span class="day-label">Día 3 · Jueves 21 de mayo ✦ Feriado Chile</span>
+        <h2 class="day-title">⚱️ Mozia · Scala dei Turchi · <em>Agrigento</em></h2>
+        <div class="day-date-strip">
+          <span>~95 km</span>
+          <div class="sep"></div>
+          <span>Isla fenicia · Acantilados blancos · Valle dei Templi</span>
+        </div>
+      </div>
+      <div class="day-route-pill">Marsala → Agrigento</div>
+    </div>
+
+    <div class="accommodation-card">
+      <div class="accom-inner">
+        <div class="accom-icon">🏛</div>
+        <div>
+          <div class="accom-name">B&B Le Vie D'Arte</div>
+          <div class="accom-address">Via Atenea 247, Scaletta Via Neve 2, 92100 Agrigento · 3924774876</div>
+          <div class="accom-meta">
+            <span class="accom-badge">Noche 21–22 mayo</span>
+            <span class="accom-badge">2 habitaciones doble con balcón</span>
+            <span class="accom-badge">Entrada 15:00–20:00</span>
+            <span class="accom-badge">⚠ Zona tráfico restringido</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="day-program">
+      <div class="program-grid">
+        <div class="time-col">09:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Isla de Mozia (Mothia) <span class="event-star">⭐ RESERVA</span></div>
+          <div class="event-desc">Isla fenicia del s. VIII a.C. en la laguna del Stagnone. Barca de 5 minutos (€10 ida/vuelta). Museo Whitaker con el "Il Giovane di Mozia" — escultura griega del s. V a.C. de identidad misteriosa. Casi ningún turista.</div>
+          <div class="event-tip">💡 Reservar en fondazionewhi.it — barcas con horario limitado. Llegar con antelación.</div>
+        </div>
+
+        <div class="time-col">11:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Saline Ettore e Infersa + Mulino Infersa</div>
+          <div class="event-desc">Molino medieval restaurado y salinas junto al camino. Vista de Mozia desde tierra con los molinos en primer plano.</div>
+        </div>
+
+        <div class="time-col">15:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Scala dei Turchi <span class="event-star">⭐</span></div>
+          <div class="event-desc">Acantilado de marga calcárea blanca en escalones sobre el mar azul cobalto — una de las imágenes más singulares de Sicilia. Realmonte (AG). Sin entrada. Subir descalzo y bajar a las calas.</div>
+          <div class="event-tip">💡 La marga calcárea mancha la ropa. Llevar ropa que no importe. Las calas al pie del acantilado son perfectas para leer.</div>
+        </div>
+
+        <div class="time-col">17:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Valle dei Templi <span class="event-star">⭐⭐</span></div>
+          <div class="event-desc">Uno de los sitios arqueológicos griegos mejor conservados del mundo. UNESCO. Siete templos del s. V a.C. El Tempio della Concordia es el más completo fuera de Grecia. Abren hasta las 21:00 en mayo — ideal para la luz dorada de atardecer. Entrada: €12.</div>
+          <div class="event-tip">💡 Llegar a las 17:00 para ver la luz dorada. Visita nocturna de 21:00: los templos se iluminan.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="food-section">
+      <span class="subsection-label">🍽 Sugerencias para comer</span>
+      <div class="food-grid">
+        <div class="food-item"><div class="food-item-name">Trattoria dei Templi</div><div class="food-item-desc">Via Panoramica — pasta con mandorle e pistacchio, agnello alla siciliana</div></div>
+        <div class="food-item"><div class="food-item-name">Ristorante Kokalos</div><div class="food-item-desc">Via Cavalleri Magnanini — cocina agrigentina contemporánea</div></div>
+        <div class="food-item"><div class="food-item-name">Gelateria Crivello</div><div class="food-item-desc">Via Atenea — granita di mandorla con brioche al despertar</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÍA 4 -->
+  <div class="day-section" id="day-4">
+    <div class="day-header">
+      <div class="day-header-left">
+        <span class="day-label">Día 4 · Viernes 22 de mayo</span>
+        <h2 class="day-title">🏰 Ragusa Ibla · Modica · <em>Noto</em></h2>
+        <div class="day-date-strip">
+          <span>~130 km</span>
+          <div class="sep"></div>
+          <span>Barroco UNESCO · Chocolate azteca · Piedra dorada</span>
+        </div>
+      </div>
+      <div class="day-route-pill">Agrigento → Noto</div>
+    </div>
+
+    <div class="accommodation-card">
+      <div class="accom-inner">
+        <div class="accom-icon">🌹</div>
+        <div>
+          <div class="accom-name">La Perla Di Noto</div>
+          <div class="accom-address">Piazza Calatafimi 19, 96017 Noto · +39 351 798 3770</div>
+          <div class="accom-meta">
+            <span class="accom-badge">Noche 22–23 mayo</span>
+            <span class="accom-badge">2 habitaciones dobles</span>
+            <span class="accom-badge">Entrada 13:00–20:00</span>
+            <span class="accom-badge">Salida 07:00–09:30</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="day-program">
+      <div class="program-grid">
+        <div class="time-col">09:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Ragusa Ibla <span class="event-star">⭐</span></div>
+          <div class="event-desc">La ciudad baja barroca siciliana tras el terremoto de 1693. UNESCO. Corso XXV Aprile, Piazza del Duomo, Chiesa di San Giorgio. Vistas desde los jardines Iblei al barranco.</div>
+          <div class="event-tip">💡 Bajar en auto por las curvas desde Ragusa Superiore — la vista de Ibla desde arriba es impresionante.</div>
+        </div>
+
+        <div class="time-col">11:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Modica — ciudad del chocolate</div>
+          <div class="event-desc">Chocolate artesanal elaborado en frío con receta azteca traída por los españoles (s. XVI). Sin azúcar refinado. Pasticceria Bonajuto (Via Ficili 159, desde 1880) — la más auténtica. Catedral de San Giorgio.</div>
+        </div>
+
+        <div class="time-col">15:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Noto <span class="event-star">⭐</span></div>
+          <div class="event-desc">La más escenográfica del triángulo barroco — piedra de caliza dorada que brilla al sol de tarde. Corso Vittorio Emanuele peatonal, Cattedrale di Noto con escalinata espectacular, Palazzo Nicolaci con balcones ornamentados únicos.</div>
+        </div>
+
+        <div class="time-col">17:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Caffè Sicilia <span class="event-star">⭐</span></div>
+          <div class="event-desc">Posiblemente la mejor gelateria de Italia. Corso Vittorio Emanuele 125 — fundada en 1892. Granita di gelsomino, gelato di pistacchio di Bronte, sorbetto al fico d'India.</div>
+          <div class="event-tip">💡 Hacer cola — vale cada minuto. Imprescindible.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="food-section">
+      <span class="subsection-label">🍽 Sugerencias para comer</span>
+      <div class="food-grid">
+        <div class="food-item"><div class="food-item-name">Pasticceria Bonajuto</div><div class="food-item-desc">Modica — chocolate artesanal frío en todas sus variedades</div></div>
+        <div class="food-item"><div class="food-item-name">Caffè Sicilia</div><div class="food-item-desc">Noto — la mejor granita y gelato de Sicilia</div></div>
+        <div class="food-item"><div class="food-item-name">Ristorante Crocifisso</div><div class="food-item-desc">Noto — cocina ragusana de producto local</div></div>
+        <div class="food-item"><div class="food-item-name">Locanda don Serafino</div><div class="food-item-desc">Ragusa Ibla — cocina refinada de producto ibleo</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÍA 5 -->
+  <div class="day-section" id="day-5">
+    <div class="day-header">
+      <div class="day-header-left">
+        <span class="day-label">Día 5 · Sábado 23 de mayo</span>
+        <h2 class="day-title">🌊 Vendicari · <em>Siracusa / Ortigia</em></h2>
+        <div class="day-date-strip">
+          <span>~60 km</span>
+          <div class="sep"></div>
+          <span>Reserva natural · Isla milenaria · Templo de Atenea</span>
+        </div>
+      </div>
+      <div class="day-route-pill">Noto → Ortigia</div>
+    </div>
+
+    <div class="accommodation-card">
+      <div class="accom-inner">
+        <div class="accom-icon">🏛</div>
+        <div>
+          <div class="accom-name">Appartamento Ortigia</div>
+          <div class="accom-address">Vicolo dell'Arco 6, Ortigia, 96100 Siracusa · +39 348 770 2951</div>
+          <div class="accom-meta">
+            <span class="accom-badge">Noche 23–24 mayo</span>
+            <span class="accom-badge">Apto 2 dormitorios · 4 adultos</span>
+            <span class="accom-badge">Entrada 15:00–00:00</span>
+            <span class="accom-badge">Salida hasta 10:00</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="day-program">
+      <div class="program-grid">
+        <div class="time-col">09:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Riserva Naturale di Vendicari <span class="event-star">⭐⭐</span></div>
+          <div class="event-desc">Reserva natural con calas salvajes, agua turquesa, flamencos rosados y cigüeñuelas. Cala Mosche y Torre Vendicari: las mejores playas dentro de la reserva. Sin comercios, sin música, sin turismo masivo. La playa más auténtica de toda la ruta.</div>
+          <div class="event-tip">💡 Llevar todo: agua, comida, sombrilla. No hay ninguna infraestructura dentro. El plan de lectura y baño perfecto.</div>
+        </div>
+
+        <div class="time-col">13:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Marzamemi — pueblo de pescadores</div>
+          <div class="event-desc">Pueblo costero a 5 km. Almuerzo en Piazza Regina Margherita. La Cialoma o Braciere della Piazza — pasta con le sarde, polpo alla siciliana.</div>
+        </div>
+
+        <div class="time-col">15:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Ortigia — la isla milenaria <span class="event-star">⭐</span></div>
+          <div class="event-desc">Isla con 2.700 años de historia continua. El Duomo está literalmente construido dentro de un templo griego de Atenea del s. V a.C. — las columnas dóricas originales son las paredes de la iglesia. Fontana Aretusa con papiros y patos.</div>
+        </div>
+
+        <div class="time-col">19:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Aperitivo en Ortigia frente al mare</div>
+          <div class="event-desc">Passeggiata por el Lungomare al atardecer. Bar/enoteca con vistas al mar Jónico — Bibenda Enoteca para vinos del Etna y Nero d'Avola.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="food-section">
+      <span class="subsection-label">🍽 Sugerencias para comer</span>
+      <div class="food-grid">
+        <div class="food-item"><div class="food-item-name">La Cialoma</div><div class="food-item-desc">Marzamemi — vista a la plaza de pescadores</div></div>
+        <div class="food-item"><div class="food-item-name">Taverna di Archimede</div><div class="food-item-desc">Ortigia — ricci di mare imprescindibles</div></div>
+        <div class="food-item"><div class="food-item-name">Caseificio Borderi</div><div class="food-item-desc">Mercato di Ortigia — ricotta fresca con miele</div></div>
+        <div class="food-item"><div class="food-item-name">Bibenda Enoteca</div><div class="food-item-desc">Ortigia — aperitivo con vinos del Etna</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÍA 6 -->
+  <div class="day-section" id="day-6">
+    <div class="day-header">
+      <div class="day-header-left">
+        <span class="day-label">Día 6 · Domingo 24 de mayo</span>
+        <h2 class="day-title">🌋 Etna · <em>Taormina</em></h2>
+        <div class="day-date-strip">
+          <span>~130 km</span>
+          <div class="sep"></div>
+          <span>Volcán activo · Jeep 4x4 · Teatro griego con el Etna de fondo</span>
+        </div>
+      </div>
+      <div class="day-route-pill">Ortigia → Etna → Taormina</div>
+    </div>
+
+    <div class="accommodation-card">
+      <div class="accom-inner">
+        <div class="accom-icon">🌊</div>
+        <div>
+          <div class="accom-name">Casa DON PEPPE</div>
+          <div class="accom-address">38 Via Giardinazzo, 98039 Taormina · +39 0942 28009</div>
+          <div class="accom-meta">
+            <span class="accom-badge">Noche 24–25 mayo</span>
+            <span class="accom-badge">Apto 2 dormitorios · 4 adultos</span>
+            <span class="accom-badge">Entrada 15:00–21:00</span>
+            <span class="accom-badge">Salida 08:00–11:00</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="day-program">
+      <div class="program-grid">
+        <div class="time-col">08:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Parco Archeologico della Neápolis — Siracusa <span class="event-star">⭐</span></div>
+          <div class="event-desc">Teatro Greco del s. V a.C. (capacidad 16.000 personas), Anfiteatro Romano, Orecchio di Dionisio (cueva de 23m, acústica extraordinaria), Ara di Ierone II. Entrada: €13.</div>
+          <div class="event-tip">💡 En mayo pueden coincidir representaciones teatrales clásicas. Verificar en indafondazione.org.</div>
+        </div>
+
+        <div class="time-col">10:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Salida hacia el Etna</div>
+          <div class="event-desc">~1h20 desde Siracusa. Llegar antes del mediodía cuando el cielo suele estar más despejado.</div>
+        </div>
+
+        <div class="time-col">12:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Rifugio Sapienza — Teleférico del Etna <span class="event-star">⭐</span></div>
+          <div class="event-desc">Teleférico desde 1.900m hasta 2.500m (Rifugio Torre del Filósofo). €35/persona ida y vuelta. Vista simultánea del Jónico y Tirreno en días despejados.</div>
+        </div>
+
+        <div class="time-col">12:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Excursión jeep al cráter <span class="event-star">⭐ RESERVA</span></div>
+          <div class="event-desc">Excursión de 3h a los cráteres activos (2.900–3.200m) en jeep 4x4 + parte a pie. Llevar zapatillas cerradas, ropa de abrigo y gafas de sol. Etna Experience — ~€50/persona.</div>
+          <div class="event-tip">💡 Reservar en etnaexperience.it con 1–2 semanas de antelación. Verificar clima el día antes.</div>
+        </div>
+
+        <div class="time-col">16:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Taormina — Teatro Antico <span class="event-star">⭐</span></div>
+          <div class="event-desc">Teatro griego del s. III a.C. con telón de fondo del Etna y el mar Jónico. Una de las vistas más fotografiadas del Mediterráneo. Entrada: €10.</div>
+        </div>
+
+        <div class="time-col">17:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Isola Bella 🏖 + Corso Umberto</div>
+          <div class="event-desc">Teleférico hasta Isola Bella (€3). Islita donde Steinbeck, Capote y Picasso venían a leer — aguas transparentes sobre roca volcánica negra. Paseo por el Corso Umberto al volver.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="food-section">
+      <span class="subsection-label">🍽 Sugerencias para comer</span>
+      <div class="food-grid">
+        <div class="food-item"><div class="food-item-name">Osteria Nero d'Avola</div><div class="food-item-desc">Zafferana Etnea — pasta con funghi dell'Etna, vinos Nerello</div></div>
+        <div class="food-item"><div class="food-item-name">Granduca</div><div class="food-item-desc">Taormina — terraza sobre el mare, reservar</div></div>
+        <div class="food-item"><div class="food-item-name">Tischi Toschi</div><div class="food-item-desc">Taormina — creativa local, menos turístico</div></div>
+        <div class="food-item"><div class="food-item-name">Pasticceria Panebianco</div><div class="food-item-desc">Taormina — granita di limone con panna y brioche</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÍA 7 -->
+  <div class="day-section" id="day-7">
+    <div class="day-header">
+      <div class="day-header-left">
+        <span class="day-label">Día 7 · Lunes 25 de mayo</span>
+        <h2 class="day-title">✈️ <em>Catania → Nápoles</em></h2>
+        <div class="day-date-strip">
+          <span>~55 km</span>
+          <div class="sep"></div>
+          <span>Mercado de pescado · Vuelo 21:45</span>
+        </div>
+      </div>
+      <div class="day-route-pill">Taormina → CTA ✈ NAP</div>
+    </div>
+
+    <div class="day-program">
+      <div class="program-grid">
+        <div class="time-col">08:30<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">La Pescheria di Catania <span class="event-star">⭐</span></div>
+          <div class="event-desc">El mercado de pescado más caótico y vital de Sicilia. Via Pardo junto a Piazza del Duomo. Atún, espada, gamberi, calamar, mejillones vivos. Gritos, regateo, olor a mar.</div>
+          <div class="event-tip">💡 Llegar 8–9am para verlo en máximo apogeo. No comprar — solo disfrutar el espectáculo.</div>
+        </div>
+
+        <div class="time-col">10:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Piazza del Duomo + Fontana dell'Elefante</div>
+          <div class="event-desc">El elefante de lava volcánica negra sobre fuente — símbolo de Catania. Contraste brutal: lava negra vs. caliza blanca de la Cattedrale di Sant'Agata.</div>
+        </div>
+
+        <div class="time-col">11:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Castello Ursino</div>
+          <div class="event-desc">Fortaleza medieval del s. XIII de Federico II. Museo cívico con colección arqueológica. Entrada gratuita. Piazza Federico di Svevia.</div>
+        </div>
+
+        <div class="time-col">14:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Fiera di Catania 🛍</div>
+          <div class="event-desc">Mercado de segunda mano de Catania — los lunes. Piazza Carlo Alberto. Ropa vintage, objetos usados, discos, cerámica, antigüedades. El más auténtico de Sicilia oriental. Hasta las 14:00.</div>
+        </div>
+
+        <div class="time-col">16:00<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">Devolución del auto + Aeropuerto</div>
+          <div class="event-desc">Aeroporto Catania-Fontanarossa (CTA). Dejar mínimo 2h de margen para la devolución.</div>
+        </div>
+
+        <div class="time-col">21:45<div class="time-dot"></div></div>
+        <div class="event-col">
+          <div class="event-name">✈ Vuelo CTA → Nápoles</div>
+          <div class="event-desc">Despegue hacia Nápoles. Llegada ~23:00. Siguiente capítulo del gran viaje.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="food-section">
+      <span class="subsection-label">🍽 Sugerencias para comer</span>
+      <div class="food-grid">
+        <div class="food-item"><div class="food-item-name">La Pescheria (mercado)</div><div class="food-item-desc">Arancino catanese con burro y prosciutto</div></div>
+        <div class="food-item"><div class="food-item-name">Trattoria La Paglia</div><div class="food-item-desc">Via Pardo — pasta alla Norma, plato emblema de Catania</div></div>
+        <div class="food-item"><div class="food-item-name">Bar Savia</div><div class="food-item-desc">Via Etnea 302 — granita más histórica de Catania desde 1897</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVAS URGENTES -->
+<section class="reservas-section">
+  <div class="reservas-inner">
+    <h2 class="reservas-title">Pendientes <em>a reservar</em></h2>
+    <table class="reservas-table">
+      <thead>
+        <tr>
+          <th>Qué reservar</th>
+          <th>Cuándo</th>
+          <th>Precio</th>
+          <th>Cómo</th>
+          <th>Urgencia</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="reserva-name">Cappella Palatina</div><div class="reserva-sub">Palermo — mosaicos normando-árabes</div></td>
+          <td>19 mayo, 10am</td>
+          <td>~€8/pers.</td>
+          <td>coopculture.it</td>
+          <td><span class="urgency-badge urgency-red">🔴 Urgente</span></td>
+        </tr>
+        <tr>
+          <td><div class="reserva-name">Mozia — Barca + Museo Whitaker</div><div class="reserva-sub">Isla fenicia del Stagnone</div></td>
+          <td>21 mayo, 9am</td>
+          <td>~€10/pers.</td>
+          <td>fondazionewhi.it</td>
+          <td><span class="urgency-badge urgency-red">🔴 Urgente</span></td>
+        </tr>
+        <tr>
+          <td><div class="reserva-name">Excursión jeep Etna con guía</div><div class="reserva-sub">Cráteres activos 2.900–3.200m</div></td>
+          <td>24 mayo, 9am</td>
+          <td>~€50/pers.</td>
+          <td>etnaexperience.it</td>
+          <td><span class="urgency-badge urgency-red">🔴 Urgente</span></td>
+        </tr>
+        <tr>
+          <td><div class="reserva-name">Auto arriendo SUV 4 pax</div><div class="reserva-sub">One-way PMO → CTA</div></td>
+          <td>19–25 mayo</td>
+          <td>~€350 total</td>
+          <td>Europcar / Sixt</td>
+          <td><span class="urgency-badge urgency-orange">🟠 Pronto</span></td>
+        </tr>
+        <tr>
+          <td><div class="reserva-name">Teleférico Etna</div><div class="reserva-sub">Rifugio Sapienza, 2.500m</div></td>
+          <td>24 mayo</td>
+          <td>€35/pers.</td>
+          <td>funivieetna.com</td>
+          <td><span class="urgency-badge urgency-yellow">🟡 En destino</span></td>
+        </tr>
+        <tr>
+          <td><div class="reserva-name">Cantine Florio</div><div class="reserva-sub">Marsala — visita + degustación</div></td>
+          <td>20 mayo tarde</td>
+          <td>~€15/pers.</td>
+          <td>duca.it</td>
+          <td><span class="urgency-badge urgency-yellow">🟡 Recomendado</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- PRACTICAL -->
+<section class="practical-section">
+  <div class="practical-inner">
+    <h2 class="practical-title">Información <em>práctica</em></h2>
+    <div class="practical-grid">
+      <div class="practical-card">
+        <span class="practical-card-icon">✈️</span>
+        <div class="practical-card-title">Vuelos</div>
+        <div class="practical-card-text">
+          <strong>Llegada:</strong> MAD → PMO · 22:10h del 18 mayo, llega 00:40 del 19<br><br>
+          <strong>Salida:</strong> CTA → NAP · 21:45h del 25 mayo, llega ~23:00
+        </div>
+      </div>
+      <div class="practical-card">
+        <span class="practical-card-icon">🚗</span>
+        <div class="practical-card-title">Auto</div>
+        <div class="practical-card-text">
+          SUV o minivan para 4 pax. One-way PMO → CTA (~€350 total).<br><br>
+          <strong>Se conduce por la derecha.</strong> GPS indispensable. Carreteras secundarias frecuentes.
+        </div>
+      </div>
+      <div class="practical-card">
+        <span class="practical-card-icon">💶</span>
+        <div class="practical-card-title">Dinero</div>
+        <div class="practical-card-text">
+          Moneda: <strong>Euro</strong>.<br>Efectivo muy útil en mercados y pueblos pequeños.<br><br>
+          La mayoría de restaurantes y alojamientos aceptan tarjeta.
+        </div>
+      </div>
+      <div class="practical-card">
+        <span class="practical-card-icon">🗣</span>
+        <div class="practical-card-title">Idioma</div>
+        <div class="practical-card-text">
+          <strong>Italiano + dialecto siciliano.</strong><br>Inglés básico en zonas turísticas.<br><br>
+          App útil: Duolingo italiano básico antes del viaje.
+        </div>
+      </div>
+      <div class="practical-card">
+        <span class="practical-card-icon">📱</span>
+        <div class="practical-card-title">Apps útiles</div>
+        <div class="practical-card-text">
+          <strong>Maps.me</strong> — mapas offline Sicilia<br>
+          <strong>Thermae</strong> — baños termales bonus<br>
+          <strong>Google Translate</strong> — cámara para menús
+        </div>
+      </div>
+      <div class="practical-card">
+        <span class="practical-card-icon">🌡</span>
+        <div class="practical-card-title">Clima Mayo</div>
+        <div class="practical-card-text">
+          Mayo en Sicilia: 22–28°C durante el día, noches frescas (~16°C).<br><br>
+          Etna: llevar <strong>ropa de abrigo</strong> aunque abajo haga calor — arriba hace frío.
+        </div>
+      </div>
+      <div class="practical-card">
+        <span class="practical-card-icon">🚨</span>
+        <div class="practical-card-title">Emergencias</div>
+        <div class="practical-card-text">
+          <strong>112</strong> — Policía / Bomberos / Médicos (Europa)<br><br>
+          Booking.com 24h: <strong>+44 20 3320 2609</strong>
+        </div>
+      </div>
+      <div class="practical-card">
+        <span class="practical-card-icon">🎭</span>
+        <div class="practical-card-title">Nota Feriado</div>
+        <div class="practical-card-text">
+          <strong>21 mayo = feriado en Chile.</strong><br><br>
+          No afecta el viaje — día completamente normal en Sicilia. ¡A aprovechar!
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-title">Buon viaggio in Sicilia</div>
+  <div class="footer-sub">Gran Viaje Europeo 2026 · West→East Road Trip · Mayo 18–25</div>
+  <div class="footer-viajeros">Jacinta · Maximiliano · Tomás · Sofía</div>
+</footer>
+
+<script>
+// ── MAP ──────────────────────────────────────────────
+const stops = [
+  { name: 'Palermo', lat: 38.1337, lng: 13.3477, color: '#C49A35', type: 'accom', day: 1, desc: 'Días 1–2 · Mercado Ballarò, Cappella Palatina' },
+  { name: 'Scopello', lat: 38.083, lng: 12.817, color: '#4A9B8E', type: 'visit', day: 2, desc: 'Día 2 · Tonnara, faraglioni, baño matutino' },
+  { name: 'Segesta', lat: 37.9395, lng: 12.837, color: '#4A9B8E', type: 'visit', day: 2, desc: 'Día 2 · Templo dórico s.V a.C. solitario' },
+  { name: 'Saline di Trapani', lat: 37.9, lng: 12.47, color: '#7B9B4A', type: 'nature', day: 2, desc: 'Día 2 · Molinos medievales, flamencos rosados' },
+  { name: 'Marsala', lat: 37.7988, lng: 12.4342, color: '#C49A35', type: 'accom', day: 2, desc: 'Día 2 · Cantine Florio, centro histórico' },
+  { name: 'Mozia (Stagnone)', lat: 37.867, lng: 12.467, color: '#4A9B8E', type: 'visit', day: 3, desc: 'Día 3 · Isla fenicia, Museo Whitaker' },
+  { name: 'Scala dei Turchi', lat: 37.2886, lng: 13.4747, color: '#7B9B4A', type: 'nature', day: 3, desc: 'Día 3 · Acantilados blancos sobre el mar' },
+  { name: 'Agrigento', lat: 37.312, lng: 13.5796, color: '#C49A35', type: 'accom', day: 3, desc: 'Día 3 · Valle dei Templi UNESCO' },
+  { name: 'Ragusa Ibla', lat: 36.926, lng: 14.728, color: '#4A9B8E', type: 'visit', day: 4, desc: 'Día 4 · Barroco siciliano, Piazza del Duomo' },
+  { name: 'Modica', lat: 36.863, lng: 14.764, color: '#4A9B8E', type: 'visit', day: 4, desc: 'Día 4 · Ciudad del chocolate azteca' },
+  { name: 'Noto', lat: 36.8903, lng: 15.0644, color: '#C49A35', type: 'accom', day: 4, desc: 'Día 4 · Piedra dorada barroca, Caffè Sicilia' },
+  { name: 'Vendicari', lat: 36.7917, lng: 15.1, color: '#7B9B4A', type: 'nature', day: 5, desc: 'Día 5 · Reserva natural, Cala Mosche, flamencos' },
+  { name: 'Siracusa / Ortigia', lat: 37.0595, lng: 15.2968, color: '#C49A35', type: 'accom', day: 5, desc: 'Día 5 · Isla milenaria, Duomo sobre templo griego' },
+  { name: 'Etna (Rifugio Sapienza)', lat: 37.701, lng: 15.009, color: '#B85C2A', type: 'special', day: 6, desc: 'Día 6 · Teleférico + jeep a los cráteres activos' },
+  { name: 'Taormina', lat: 37.8532, lng: 15.2887, color: '#C49A35', type: 'accom', day: 6, desc: 'Día 6 · Teatro Antico, Isola Bella, vistas al Etna' },
+  { name: 'Catania ✈', lat: 37.502, lng: 15.087, color: '#1B4F6E', type: 'flight', day: 7, desc: 'Día 7 · La Pescheria, vuelo 21:45 → Nápoles' }
+];
+
+const colorMap = {
+  accom: '#C49A35',
+  visit: '#4A9B8E',
+  nature: '#7B9B4A',
+  special: '#B85C2A',
+  flight: '#1B4F6E'
+};
+
+const map = L.map('map', {
+  zoomControl: true,
+  scrollWheelZoom: true,
+  attributionControl: false
+}).setView([37.5, 14.0], 7);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '©OpenStreetMap, ©CartoDB',
+  maxZoom: 19
+}).addTo(map);
+
+const markers = [];
+const polylines = [];
+let animating = false;
+
+function makeMarkerHtml(s, size) {
+  const bg = s.color;
+  const text = s.name === 'Catania ✈' ? '✈' : s.day;
+  return `<div class="custom-marker" style="background:${bg}20;border-color:${bg};color:${bg};width:${size}px;height:${size}px;font-size:${size < 30 ? 10 : 12}px;">${text}</div>`;
+}
+
+function showStop(i) {
+  if (i >= stops.length) return;
+  const s = stops[i];
+  const size = s.type === 'accom' || s.type === 'flight' ? 34 : 28;
+
+  const icon = L.divIcon({
+    html: makeMarkerHtml(s, size),
+    className: '',
+    iconSize: [size, size],
+    iconAnchor: [size/2, size/2]
+  });
+
+  const m = L.marker([s.lat, s.lng], { icon }).addTo(map);
+  m.bindTooltip(`<b>${s.name}</b><br><span style="opacity:0.65;font-size:11px">${s.desc}</span>`, {
+    permanent: false,
+    direction: 'top',
+    offset: [0, -10]
+  });
+  markers.push(m);
+
+  if (i > 0) {
+    const prev = stops[i - 1];
+    const line = L.polyline([[prev.lat, prev.lng], [s.lat, s.lng]], {
+      color: '#C49A35',
+      weight: 1.5,
+      opacity: 0.4,
+      dashArray: '5 5'
+    }).addTo(map);
+    polylines.push(line);
+  }
+
+  if (i === 0) {
+    map.flyTo([s.lat, s.lng], 8, { duration: 1 });
+  } else {
+    map.flyTo([s.lat, s.lng], 8, { duration: 1.1 });
+  }
+
+  if (i < stops.length - 1) {
+    setTimeout(() => showStop(i + 1), 1400);
+  } else {
+    setTimeout(() => {
+      const group = L.featureGroup(markers);
+      map.fitBounds(group.getBounds().pad(0.12), { animate: true, duration: 2 });
+    }, 800);
+  }
+}
+
+// Trigger animation on scroll into view
+const mapEl = document.getElementById('map');
+const observer = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting && !animating) {
+    animating = true;
+    setTimeout(() => showStop(0), 500);
+    observer.disconnect();
+  }
+}, { threshold: 0.2 });
+observer.observe(mapEl);
+
+// ── NAV ──────────────────────────────────────────────
+function scrollToDay(n) {
+  const el = document.getElementById('day-' + n);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Active nav on scroll
+const sections = document.querySelectorAll('.day-section');
+const navBtns = document.querySelectorAll('.day-nav-btn');
+
+const sectObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      const n = id.replace('day-', '');
+      navBtns.forEach(b => b.classList.remove('active'));
+      if (navBtns[n - 1]) navBtns[n - 1].classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+
+sections.forEach(s => sectObserver.observe(s));
+</script>
+</body>
+</html>
